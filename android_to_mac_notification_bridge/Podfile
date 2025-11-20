@@ -1,0 +1,10 @@
+# Use macOS deployment target that matches the Xcode project to avoid warnings
+platform :osx, '15.0'
+
+target 'android_to_mac_notification_bridge' do
+  # Comment the next line if you don't want to use dynamic frameworks
+  use_frameworks!
+
+  # Pods for android_to_mac_notification_bridge
+
+end

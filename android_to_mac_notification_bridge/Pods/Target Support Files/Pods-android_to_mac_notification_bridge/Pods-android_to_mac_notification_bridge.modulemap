@@ -1,0 +1,6 @@
+framework module Pods_android_to_mac_notification_bridge {
+  umbrella header "Pods-android_to_mac_notification_bridge-umbrella.h"
+
+  export *
+  module * { export * }
+}
