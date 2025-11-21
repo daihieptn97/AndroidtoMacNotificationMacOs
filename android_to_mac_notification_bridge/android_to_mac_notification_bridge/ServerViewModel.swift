@@ -1,6 +1,14 @@
 import Foundation
 import SwiftUI
 
+struct ConnectedDevice: Identifiable, Equatable {
+    let id: UUID
+    var packageName: String
+    var ipAddress: String
+    var lastSeen: Date
+    var notificationsCount: Int
+}
+
 @MainActor
 final class ServerViewModel: ObservableObject {
     enum ServerStatus: String {
@@ -15,6 +23,7 @@ final class ServerViewModel: ObservableObject {
     @Published var isServerRunning: Bool = false
     @Published var serverURL: String = ""
     @Published var qrImage: NSImage?
+    @Published var connectedDevices: [ConnectedDevice] = []
     @Published var connectedDeviceName: String = "Chưa có"
     @Published var connectedIPAddress: String = "—"
     @Published var notificationsCount: Int = 0
@@ -103,6 +112,17 @@ extension ServerViewModel: SecureNotificationServerDelegate {
 
     func server(_ server: SecureNotificationServer, didReceive payload: NotificationPayload, from host: String) {
         Task { @MainActor in
+            // Update or add the device in the connectedDevices list
+            if let index = connectedDevices.firstIndex(where: { $0.packageName == payload.packageName && $0.ipAddress == host }) {
+                // update existing
+                connectedDevices[index].lastSeen = Date()
+                connectedDevices[index].notificationsCount += 1
+            } else {
+                let device = ConnectedDevice(id: UUID(), packageName: payload.packageName, ipAddress: host, lastSeen: Date(), notificationsCount: 1)
+                connectedDevices.append(device)
+            }
+
+            // Keep the older single-device fields for compatibility
             connectedDeviceName = payload.packageName
             connectedIPAddress = host
             notificationsCount += 1

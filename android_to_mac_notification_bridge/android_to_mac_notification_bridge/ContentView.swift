@@ -68,15 +68,42 @@ struct ContentView: View {
             Text("Thiết bị Android kết nối")
                 .font(.title3)
                 .fontWeight(.semibold)
-            HStack {
-                VStack(alignment: .leading) {
-                    Text(viewModel.connectedDeviceName)
-                        .font(.headline)
-                    Text(viewModel.connectedIPAddress)
-                        .foregroundColor(.secondary)
-                        .font(.subheadline)
+
+            if viewModel.connectedDevices.isEmpty {
+                Text("Chưa có thiết bị kết nối")
+                    .foregroundColor(.secondary)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(viewModel.connectedDevices) { device in
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading) {
+                                Text(device.packageName)
+                                    .font(.headline)
+                                Text(device.ipAddress)
+                                    .foregroundColor(.secondary)
+                                    .font(.subheadline)
+                                HStack(spacing: 8) {
+                                    Text("Lần cuối:")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                    Text(device.lastSeen, style: .relative)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                    Spacer()
+                                    Text("\(device.notificationsCount)")
+                                        .font(.caption)
+                                        .fontWeight(.semibold)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .controlBackgroundColor)))
+                                }
+                            }
+                            Spacer()
+                        }
+                        .padding(8)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Color(nsColor: .windowBackgroundColor)))
+                    }
                 }
-                Spacer()
             }
         }
     }
